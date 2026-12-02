@@ -6,11 +6,19 @@ public class PlayerMovement : NetworkBehaviour
 {
     public float speed = 5f;
 
+    public float mouseSensitivity = 0.1f;
+
+    [SerializeField] private Camera playerCamera;
+
     private void Start()
     {
-        if (IsOwner)
+        if (IsClient)
         {
             GetComponentInChildren<Renderer>().material.color = Color.green;
+        }
+        if (IsHost)
+        {
+            GetComponentInChildren<Renderer>().material.color = Color.darkRed;
         }
     }
 
@@ -46,5 +54,45 @@ public class PlayerMovement : NetworkBehaviour
 
         Vector3 movement = new Vector3(moveHorizontal, 0f, moveVertical).normalized;
         transform.Translate(movement * speed * Time.deltaTime);
+
+        // Camera logic
+        if (Mouse.current != null && playerCamera != null)
+        {
+            Vector2 mouseDelta = Mouse.current.delta.ReadValue();
+
+            float mouseX = mouseDelta.x * mouseSensitivity;
+            float mouseY = mouseDelta.y * mouseSensitivity;
+
+            transform.Rotate(Vector3.up, mouseX);
+            Camera.main.transform.Rotate(Vector3.left, mouseY);
+        }
+    }
+
+    public override void OnNetworkSpawn()
+    {
+        base.OnNetworkSpawn();
+
+        if (playerCamera == null)
+        {
+            playerCamera = GetComponentInChildren<Camera>(true);
+        }
+
+        if (playerCamera == null)
+        {
+            Debug.LogError($"No camera found for {name}.", this);
+            return;
+        }
+
+        bool isLocalPlayer = IsOwner;
+
+        playerCamera.gameObject.SetActive(isLocalPlayer);
+
+        AudioListener audioListener =
+            playerCamera.GetComponent<AudioListener>();
+
+        if (audioListener != null)
+        {
+            audioListener.enabled = isLocalPlayer;
+        }
     }
 }
