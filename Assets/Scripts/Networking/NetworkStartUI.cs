@@ -4,8 +4,33 @@ using UnityEditor.ShaderGraph.Internal;
 
 public class NetworkStartUI : MonoBehaviour
 {
+    public MainController Controller;
+    private GameObject[] spawnPoints;
+
+    private void RequestPlayerSpawn()
+    {
+        Controller.RequestPlayerSpawn(); // sends a request to the MainController to spawn a player.
+    }
+
+    private void Start()
+    {
+        if (NetworkManager.Singleton != null)
+        {
+            NetworkManager.Singleton.OnClientConnectedCallback += OnClientConnected;
+        } // Subscribe to the OnClientConnectedCallback event.
+    }
+
+    private void OnClientConnected(ulong clientId)
+    {
+        RequestPlayerSpawn(); // requests player spawn when a client connects to the server.
+    }
+
     private void OnGUI()
     {
+        if (NetworkManager.Singleton == null)
+        {
+            return;
+        }
         float w = Screen.width, h = Screen.height;
         float x = w / 2 - 100;
         float y = h / 2 - 50;

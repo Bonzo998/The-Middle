@@ -214,7 +214,7 @@ CapsuleCollider:
   m_Material: {fileID: 0}
   m_IncludeLayers:
     serializedVersion: 2
-    m_Bits: 0
+    m_Bits: 4294967295
   m_ExcludeLayers:
     serializedVersion: 2
     m_Bits: 0
@@ -240,7 +240,7 @@ GameObject:
   - component: {fileID: 2616500622234856858}
   - component: {fileID: 406490751255725425}
   m_Layer: 0
-  m_Name: Player
+  m_Name: PlayerPrefab
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -351,6 +351,7 @@ MonoBehaviour:
   ShowTopMostFoldoutHeaderGroup: 1
   speed: 5
   mouseSensitivity: 0.1
+  playerCamera: {fileID: 0}
 --- !u!1 &8553193998362197523
 GameObject:
   m_ObjectHideFlags: 0

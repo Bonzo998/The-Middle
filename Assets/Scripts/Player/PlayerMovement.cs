@@ -4,6 +4,7 @@ using UnityEngine.InputSystem;
 
 public class PlayerMovement : NetworkBehaviour
 {
+    public MainController Controller;
     public float speed = 5f;
 
     public float mouseSensitivity = 0.1f;
@@ -35,22 +36,22 @@ public class PlayerMovement : NetworkBehaviour
         if (Keyboard.current.aKey.isPressed || Keyboard.current.leftArrowKey.isPressed)
         {
             moveHorizontal -= 1f;
-        }
+        }// Left
 
         if (Keyboard.current.dKey.isPressed || Keyboard.current.rightArrowKey.isPressed)
         {
             moveHorizontal += 1f;
-        }
+        } // Right
 
         if (Keyboard.current.sKey.isPressed || Keyboard.current.downArrowKey.isPressed)
         {
             moveVertical -= 1f;
-        }
+        } // Back
 
         if (Keyboard.current.wKey.isPressed || Keyboard.current.upArrowKey.isPressed)
         {
             moveVertical += 1f;
-        }
+        } // Forward
 
         Vector3 movement = new Vector3(moveHorizontal, 0f, moveVertical).normalized;
         transform.Translate(movement * speed * Time.deltaTime);
@@ -86,13 +87,5 @@ public class PlayerMovement : NetworkBehaviour
         bool isLocalPlayer = IsOwner;
 
         playerCamera.gameObject.SetActive(isLocalPlayer);
-
-        AudioListener audioListener =
-            playerCamera.GetComponent<AudioListener>();
-
-        if (audioListener != null)
-        {
-            audioListener.enabled = isLocalPlayer;
-        }
     }
 }
