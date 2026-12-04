@@ -8,6 +8,7 @@ public class SpawnPoint : MonoBehaviour
 
     private void Start()
     {
+        Controller = MainController.Instance; // get the instance of the MainController.
     }
 
     private void Update()

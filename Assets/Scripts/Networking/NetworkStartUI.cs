@@ -7,9 +7,9 @@ public class NetworkStartUI : MonoBehaviour
     public MainController Controller;
     private GameObject[] spawnPoints;
 
-    private void RequestPlayerSpawn()
+    private void RequestPlayerSpawn(ulong clientId)
     {
-        Controller.RequestPlayerSpawn(); // sends a request to the MainController to spawn a player.
+        Controller.RequestPlayerSpawn(clientId); // sends a request to the MainController to spawn a player.
     }
 
     private void Start()
@@ -18,11 +18,13 @@ public class NetworkStartUI : MonoBehaviour
         {
             NetworkManager.Singleton.OnClientConnectedCallback += OnClientConnected;
         } // Subscribe to the OnClientConnectedCallback event.
+
+        Controller = MainController.Instance; // get the instance of the MainController.
     }
 
     private void OnClientConnected(ulong clientId)
     {
-        RequestPlayerSpawn(); // requests player spawn when a client connects to the server.
+        RequestPlayerSpawn(clientId); // requests player spawn when a client connects to the server.
     }
 
     private void OnGUI()

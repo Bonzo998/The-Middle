@@ -17,10 +17,10 @@ public class MainController : MonoBehaviour
         Instance = this;
     }
 
-    public static event Action OnPlayerSpawnRequest;
+    public static event Action<ulong> OnPlayerSpawnRequest;
 
-    public void RequestPlayerSpawn()
+    public void RequestPlayerSpawn(ulong clientId)
     {
-        OnPlayerSpawnRequest?.Invoke();
+        OnPlayerSpawnRequest?.Invoke(clientId);
     }
 }

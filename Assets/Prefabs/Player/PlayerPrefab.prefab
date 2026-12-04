@@ -239,6 +239,7 @@ GameObject:
   - component: {fileID: 5280769851395681430}
   - component: {fileID: 2616500622234856858}
   - component: {fileID: 406490751255725425}
+  - component: {fileID: -1481772430455553760}
   m_Layer: 0
   m_Name: PlayerPrefab
   m_TagString: Untagged
@@ -275,7 +276,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 843427586
+  GlobalObjectIdHash: 1655462354
   InScenePlacedSourceGlobalObjectIdHash: 0
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
@@ -349,9 +350,23 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
   ShowTopMostFoldoutHeaderGroup: 1
+  Controller: {fileID: 0}
   speed: 5
   mouseSensitivity: 0.1
   playerCamera: {fileID: 0}
+--- !u!114 &-1481772430455553760
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2182911669075271198}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 54d2c556cb59bf142b8898e062d111d7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LocalPlayer
+  Controller: {fileID: 0}
 --- !u!1 &8553193998362197523
 GameObject:
   m_ObjectHideFlags: 0
