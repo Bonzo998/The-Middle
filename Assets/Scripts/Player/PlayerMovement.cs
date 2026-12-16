@@ -6,8 +6,21 @@ public class PlayerMovement : NetworkBehaviour
 {
     public MainController Controller;
     public float speed = 5f;
+    private float jumpHeight = 1.5f;
+    private float gravity = -9.81f;
+    private float pitch = 0f;
+    private float sensitivity = 0.2f;
 
-    public float mouseSensitivity = 0.1f;
+    public CharacterController characterController;
+    private Vector3 velocity;
+    private bool isGrounded;
+
+    [Header("Input Actions")]
+    public InputActionReference moveAction;
+
+    public InputActionReference lookAction;
+
+    public InputActionReference jumpAction;
 
     [SerializeField] private Camera playerCamera;
 
@@ -21,7 +34,15 @@ public class PlayerMovement : NetworkBehaviour
         {
             GetComponentInChildren<Renderer>().material.color = Color.darkRed;
         }
-        Controller = MainController.Instance; // get the instance of the MainController.
+
+        // Get Controllers
+        Controller = MainController.Instance;
+        characterController = gameObject.AddComponent<CharacterController>();
+
+        // Enable input actions
+        moveAction.action.Enable();
+        jumpAction.action.Enable();
+        lookAction.action.Enable();
     }
 
     private void Update()
@@ -31,43 +52,41 @@ public class PlayerMovement : NetworkBehaviour
             return;
         }
 
-        float moveHorizontal = 0f;
-        float moveVertical = 0f;
+        isGrounded = characterController.isGrounded;
 
-        if (Keyboard.current.aKey.isPressed || Keyboard.current.leftArrowKey.isPressed)
+        if (isGrounded && velocity.y < 0)
         {
-            moveHorizontal -= 1f;
-        }// Left
-
-        if (Keyboard.current.dKey.isPressed || Keyboard.current.rightArrowKey.isPressed)
-        {
-            moveHorizontal += 1f;
-        } // Right
-
-        if (Keyboard.current.sKey.isPressed || Keyboard.current.downArrowKey.isPressed)
-        {
-            moveVertical -= 1f;
-        } // Back
-
-        if (Keyboard.current.wKey.isPressed || Keyboard.current.upArrowKey.isPressed)
-        {
-            moveVertical += 1f;
-        } // Forward
-
-        Vector3 movement = new Vector3(moveHorizontal, 0f, moveVertical).normalized;
-        transform.Translate(movement * speed * Time.deltaTime);
-
-        // Camera logic
-        if (Mouse.current != null && playerCamera != null)
-        {
-            Vector2 mouseDelta = Mouse.current.delta.ReadValue();
-
-            float mouseX = mouseDelta.x * mouseSensitivity;
-            float mouseY = mouseDelta.y * mouseSensitivity;
-
-            transform.Rotate(Vector3.up, mouseX);
-            Camera.main.transform.Rotate(Vector3.left, mouseY);
+            velocity.y = 0f; // make sure player is groudned
         }
+
+        // input
+        Vector2 input = moveAction.action.ReadValue<Vector2>();
+        Vector3 move = new Vector3(input.x, 0, input.y);
+        move = Vector3.ClampMagnitude(move, 1f);
+        move = transform.TransformDirection(move); // convert to world space
+
+        if (move != Vector3.zero) // move if there is input
+        {
+            characterController.Move(move * speed * Time.deltaTime);
+        }
+
+        // jump
+        if (jumpAction.action.triggered && isGrounded)
+        {
+            velocity.y += Mathf.Sqrt(jumpHeight * -2f * gravity);
+        }
+
+        // apply gravity
+        velocity.y += gravity * Time.deltaTime;
+
+        Vector3 combinedVector = (move * speed) + (velocity.y * Vector3.up);
+        characterController.Move(combinedVector * Time.deltaTime);
+
+        // look
+        Vector2 look = lookAction.action.ReadValue<Vector2>() * sensitivity;
+        transform.Rotate(0f, look.x, 0f); // rotate player around y-axis
+        pitch = Mathf.Clamp(pitch - look.y, -90f, 90f); // clamp pitch to avoid flipping
+        playerCamera.transform.localRotation = Quaternion.Euler(pitch, 0f, 0f); // rotate camera around x-axis
     }
 
     public override void OnNetworkSpawn()
@@ -88,5 +107,7 @@ public class PlayerMovement : NetworkBehaviour
         bool isLocalPlayer = IsOwner;
 
         playerCamera.gameObject.SetActive(isLocalPlayer);
+        Cursor.lockState = isLocalPlayer ? CursorLockMode.Locked : CursorLockMode.None;
+        Cursor.visible = !isLocalPlayer;
     }
 }
