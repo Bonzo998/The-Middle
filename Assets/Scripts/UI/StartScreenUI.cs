@@ -2,15 +2,15 @@ using UnityEngine;
 
 public class StartScreenUI : MonoBehaviour
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    // start screen
+    // Host, Join, Settings and Quit
+    //
+
+    private void Start()
     {
-        
     }
 
-    // Update is called once per frame
-    void Update()
+    private void Update()
     {
-        
     }
 }

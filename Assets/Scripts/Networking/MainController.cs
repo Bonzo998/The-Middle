@@ -9,6 +9,8 @@ public class MainController : MonoBehaviour
     [Header("Networking")]
     public NetworkStartUI networkStartUI;
 
+    public NetworkController networkController;
+
     [Header("Player")]
     public PlayerMovement playerMovement;
 

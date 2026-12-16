@@ -7,6 +7,14 @@ public class NetworkStartUI : MonoBehaviour
     public MainController Controller;
     private GameObject[] spawnPoints;
 
+    [SerializeField]
+    public Canvas canvas;
+
+    private void Awake()
+    {
+        Controller = MainController.Instance; // get the instance of the MainController.
+    }
+
     private void RequestPlayerSpawn(ulong clientId)
     {
         Controller.RequestPlayerSpawn(clientId); // sends a request to the MainController to spawn a player.
@@ -18,13 +26,19 @@ public class NetworkStartUI : MonoBehaviour
         {
             NetworkManager.Singleton.OnClientConnectedCallback += OnClientConnected;
         } // Subscribe to the OnClientConnectedCallback event.
-
-        Controller = MainController.Instance; // get the instance of the MainController.
     }
 
     private void OnClientConnected(ulong clientId)
     {
         RequestPlayerSpawn(clientId); // requests player spawn when a client connects to the server.
+    }
+
+    private void OnDestroy()
+    {
+        if (NetworkManager.Singleton != null)
+        {
+            NetworkManager.Singleton.OnClientConnectedCallback -= OnClientConnected;
+        } // Unsubscribe from the event when disabled
     }
 
     private void OnGUI()
@@ -46,10 +60,6 @@ public class NetworkStartUI : MonoBehaviour
             if (GUI.Button(new Rect(x, y + 60, 200, 50), "Client"))
             {
                 NetworkManager.Singleton.StartClient();
-            }
-            if (GUI.Button(new Rect(x, y + 120, 200, 50), "Server"))
-            {
-                NetworkManager.Singleton.StartServer();
             }
         }
     }
